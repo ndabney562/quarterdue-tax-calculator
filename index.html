@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuarterDue — Free Quarterly Tax &amp; US State LLC Annual Report Deadline Calculator (2026–2027)</title>
+  <meta name="description" content="Free offline calculator for IRS 1040-ES, HMRC Self Assessment, ATO BAS, CRA Instalments, German ESt-Vorauszahlungen, and Top-15 US State LLC Annual Reports with official .gov links and .ics export." />
+  <link rel="canonical" href="https://ndabney562.github.io/quarterdue-tax-calculator/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QuarterDue Quarterly Tax & US LLC Deadline Calculator",
+    "url": "https://ndabney562.github.io/quarterdue-tax-calculator/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Deterministic offline calculator for 5-country quarterly estimated tax deadlines and Top-15 US State LLC annual report due dates with official government citations and .ics export."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+    header { margin-bottom: 24px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; max-width: 68ch; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 22px 0 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    select, input[type="date"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .deadline-list { display: grid; gap: 12px; }
+    .deadline-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .deadline-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .deadline-title { font-weight: 700; font-size: 16px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.neutral { background: #f1f5f9; color: #334155; }
+    .meta { font-size: 14px; color: var(--muted); }
+    .due-date { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .citation { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .citation:hover { text-decoration: underline; }
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .callout h2 { margin: 0 0 4px; font-size: 17px; }
+    .callout p { margin: 0; font-size: 14px; color: var(--muted); max-width: 56ch; }
+    footer {
+      margin-top: 36px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">100% Client-Side &bull; Zero Sign-Up &bull; Verified 2026–2027 Rules</span>
+      <h1>QuarterDue: Quarterly Tax &amp; US LLC Deadline Calculator</h1>
+      <p class="subtitle">Check your next statutory estimated tax due date across 5 countries (with weekend roll-forward) or look up your US State LLC annual report fee, penalty risk, and filing portal.</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('tax', this)">Quarterly Taxes (US, UK, AU, CA, DE)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('llc', this)">Top-15 US State LLC Annual Reports</button>
+    </div>
+
+    <section id="panel-tax" class="panel active">
+      <div class="card">
+        <div class="controls">
+          <div>
+            <label for="countrySelect">Tax Jurisdiction</label>
+            <select id="countrySelect" onchange="renderTax()">
+              <option value="US">United States (IRS Form 1040-ES)</option>
+              <option value="UK">United Kingdom (HMRC Self Assessment)</option>
+              <option value="AU">Australia (ATO Quarterly BAS)</option>
+              <option value="CA">Canada (CRA Personal Instalments)</option>
+              <option value="DE">Germany (Finanzamt ESt-Vorauszahlungen)</option>
+            </select>
+          </div>
+          <div>
+            <label for="taxRefDate">Reference Date</label>
+            <input type="date" id="taxRefDate" onchange="renderTax()" />
+          </div>
+          <div>
+            <button class="btn" onclick="downloadTaxICS()">Download .ics Calendar (30d &amp; 7d Alerts)</button>
+          </div>
+        </div>
+      </div>
+      <div id="taxResults" class="deadline-list"></div>
+    </section>
+
+    <section id="panel-llc" class="panel">
+      <div class="card">
+        <div class="controls">
+          <div>
+            <label for="stateSelect">Formation State (Top-15 US LLC States)</label>
+            <select id="stateSelect" onchange="renderLLC()"></select>
+          </div>
+          <div>
+            <label for="formationDate">LLC Formation Date</label>
+            <input type="date" id="formationDate" value="2024-03-15" onchange="renderLLC()" />
+          </div>
+          <div>
+            <label for="entityName">Entity Label (Optional, Local Only)</label>
+            <input type="text" id="entityName" placeholder="My Studio LLC" oninput="renderLLC()" />
+          </div>
+        </div>
+      </div>
+      <div id="llcResult" class="deadline-list"></div>
+    </section>
+
+    <div class="callout">
+      <div>
+        <h2>Want offline iPhone push reminders (60/30/14/7 days)?</h2>
+        <p><strong>QuarterDue for iOS</strong> runs 100% on-device with zero accounts, zero tracking, and multi-entity LLC + 5-country tax tracking. Also check out our sister tool for trucking carriers: <a href="https://ndabney562.github.io/dotdue-usdot-calculator/" class="citation">DOTDue USDOT &amp; IFTA Calculator</a>.</p>
+      </div>
+    </div>
+
+    <footer>
+      Statutory dates and fees verified December 2026 against IRS, HMRC, ATO, CRA, Gesetze im Internet (§ 37 EStG), and official US Secretary of State portals. Informational calendar utility only — not tax or legal advice. All calculations execute locally in your browser.
+    </footer>
+  </div>
+
+  <script>
+    const COUNTRIES = {
+      US: {
+        name: "United States (IRS Form 1040-ES)",
+        url: "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes",
+        label: "IRS Estimated Taxes Portal",
+        specs: (y) => [
+          { code: "Q4-prior", m: 1, d: 15, title: `Q4 ${y - 1} Estimated Tax (1040-ES)`, summary: `Covers Sep 1 – Dec 31, ${y - 1} income.` },
+          { code: "Q1", m: 4, d: 15, title: `Q1 ${y} Estimated Tax (1040-ES)`, summary: `Covers Jan 1 – Mar 31, ${y} income.` },
+          { code: "Q2", m: 6, d: 15, title: `Q2 ${y} Estimated Tax (1040-ES)`, summary: `Covers Apr 1 – May 31, ${y} income.` },
+          { code: "Q3", m: 9, d: 15, title: `Q3 ${y} Estimated Tax (1040-ES)`, summary: `Covers Jun 1 – Aug 31, ${y} income.` }
+        ]
+      },
+      UK: {
+        name: "United Kingdom (HMRC Self Assessment)",
+        url: "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+        label: "GOV.UK Payments on Account",
+        specs: (y) => [
+          { code: "POA1", m: 1, d: 31, title: `1st Payment on Account & Balancing Payment (${y})`, summary: "HMRC Self Assessment deadline (midnight Jan 31)." },
+          { code: "POA2", m: 7, d: 31, title: `2nd Payment on Account (${y})`, summary: "HMRC Self Assessment second instalment (Jul 31)." }
+        ]
+      },
+      AU: {
+        name: "Australia (ATO Quarterly BAS)",
+        url: "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas",
+        label: "ATO BAS Due Dates",
+        specs: (y) => [
+          { code: "Q2-prior", m: 2, d: 28, title: `Q2 BAS (Oct – Dec ${y - 1})`, summary: "ATO quarterly Business Activity Statement lodgement & payment." },
+          { code: "Q3", m: 4, d: 28, title: `Q3 BAS (Jan – Mar ${y})`, summary: "ATO quarterly Business Activity Statement lodgement & payment." },
+          { code: "Q4", m: 7, d: 28, title: `Q4 BAS (Apr – Jun ${y})`, summary: "ATO quarterly Business Activity Statement lodgement & payment." },
+          { code: "Q1", m: 10, d: 28, title: `Q1 BAS (Jul – Sep ${y})`, summary: "ATO quarterly Business Activity Statement lodgement & payment." }
+        ]
+      },
+      CA: {
+        name: "Canada (CRA Personal Instalments)",
+        url: "https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments.html",
+        label: "CRA Income Tax Instalments",
+        specs: (y) => [
+          { code: "Q1", m: 3, d: 15, title: `Q1 CRA Tax Instalment (${y})`, summary: `First quarterly personal tax instalment for ${y}.` },
+          { code: "Q2", m: 6, d: 15, title: `Q2 CRA Tax Instalment (${y})`, summary: `Second quarterly personal tax instalment for ${y}.` },
+          { code: "Q3", m: 9, d: 15, title: `Q3 CRA Tax Instalment (${y})`, summary: `Third quarterly personal tax instalment for ${y}.` },
+          { code: "Q4", m: 12, d: 15, title: `Q4 CRA Tax Instalment (${y})`, summary: `Fourth quarterly personal tax instalment for ${y}.` }
+        ]
+      },
+      DE: {
+        name: "Germany (Finanzamt ESt-Vorauszahlungen)",
+        url: "https://www.gesetze-im-internet.de/estg/__37.html",
+        label: "§ 37 EStG Official Statute",
+        specs: (y) => [
+          { code: "Q1", m: 3, d: 10, title: `Q1 Einkommensteuer-Vorauszahlung (${y})`, summary: "§ 37 EStG quarterly advance income tax prepayment." },
+          { code: "Q2", m: 6, d: 10, title: `Q2 Einkommensteuer-Vorauszahlung (${y})`, summary: "§ 37 EStG quarterly advance income tax prepayment." },
+          { code: "Q3", m: 9, d: 10, title: `Q3 Einkommensteuer-Vorauszahlung (${y})`, summary: "§ 37 EStG quarterly advance income tax prepayment." },
+          { code: "Q4", m: 12, d: 10, title: `Q4 Einkommensteuer-Vorauszahlung (${y})`, summary: "§ 37 EStG quarterly advance income tax prepayment." }
+        ]
+      }
+    };
+
+    const LLC_RULES = [
+      { code: "DE", name: "Delaware", filing: "Annual LLC Tax", fee: "$400/yr (HB 400, effective 2026)", sched: ["fixed", 6, 1], penalty: "$200 penalty + 1.5%/mo interest", url: "https://corp.delaware.gov/paytaxes/" },
+      { code: "FL", name: "Florida", filing: "Annual Report", fee: "$138.75/yr", sched: ["fixed", 5, 1], penalty: "$400 non-waivable late fee after May 1", url: "https://dos.fl.gov/sunbiz/" },
+      { code: "WY", name: "Wyoming", filing: "Annual Report License Tax", fee: "$60 minimum (scales with WY assets)", sched: ["firstAnniv"], penalty: "Administrative dissolution 60 days past due", url: "https://wyobiz.wyo.gov/" },
+      { code: "CA", name: "California", filing: "Biennial Statement of Information (LLC-12)", fee: "$20 biennial (+ $800/yr FTB Franchise Tax)", sched: ["biennialEnd"], penalty: "$250 FTB penalty + suspension risk", url: "https://bizfileonline.sos.ca.gov/" },
+      { code: "TX", name: "Texas", filing: "Public Information Report (PIR)", fee: "$0 below $2.65M 2026 no-tax-due threshold", sched: ["fixed", 5, 15], penalty: "$50 late fee + charter forfeiture risk", url: "https://comptroller.texas.gov/taxes/franchise/" },
+      { code: "NY", name: "New York", filing: "Biennial Statement", fee: "$9 every 2 yrs (+ $25 NY BOI if applicable)", sched: ["biennialEnd"], penalty: "Past-due status on NY DOS public record", url: "https://dos.ny.gov/biennial-statements-business-corporations-and-limited-liability-companies" },
+      { code: "NV", name: "Nevada", filing: "Annual List + Business License", fee: "$150 Annual List + $200 State Business License ($350)", sched: ["lastAnniv"], penalty: "$75 + $100 late penalties + default status", url: "https://esos.nv.gov/" },
+      { code: "PA", name: "Pennsylvania", filing: "Annual Report (Act 122)", fee: "$7/yr (mandatory starting 2025)", sched: ["fixed", 9, 30], penalty: "Admin dissolution 6 mo past due (enforcement begins 2027)", url: "https://file.dos.pa.gov/" },
+      { code: "GA", name: "Georgia", filing: "Annual Registration", fee: "$50 online ($60 paper)", sched: ["fixed", 4, 1], penalty: "$25 late penalty + admin dissolution", url: "https://ecorp.sos.ga.gov/" },
+      { code: "MA", name: "Massachusetts", filing: "Annual Report", fee: "$500/yr", sched: ["exactAnniv"], penalty: "Admin dissolution after 2 missed years", url: "https://corp.sec.state.ma.us/" },
+      { code: "CO", name: "Colorado", filing: "Periodic Report", fee: "$25/yr (5-month filing window)", sched: ["plus2MoEnd"], penalty: "$50 delinquency fee", url: "https://www.sos.state.co.us/biz/FileDoc.do" },
+      { code: "IL", name: "Illinois", filing: "Annual Report (Form LLC-50.1)", fee: "$75/yr", sched: ["dayBeforeAnnivMonth"], penalty: "$100 late penalty + dissolution after 180 days", url: "https://apps.ilsos.gov/llcar/" },
+      { code: "NJ", name: "New Jersey", filing: "Annual Report", fee: "$75/yr", sched: ["lastAnniv"], penalty: "Revocation after 2 consecutive missed years", url: "https://www.njportal.com/DOR/annualreports/" },
+      { code: "NC", name: "North Carolina", filing: "Annual Report", fee: "$203 online ($200 paper)", sched: ["fixed", 4, 15], penalty: "Admin dissolution 60 days after notice", url: "https://www.sosnc.gov/" },
+      { code: "OH", name: "Ohio", filing: "No Annual Report Required", fee: "Domestic Ohio LLCs are exempt ($0)", sched: ["exempt"], penalty: "None — beware third-party compliance mailer scams", url: "https://businesssearch.ohiosos.gov/" }
+    ];
+
+    function utcDate(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
+    function lastDay(y, m) { return new Date(Date.UTC(y, m, 0)); }
+    function rollWeekend(d) {
+      const wd = d.getUTCDay();
+      if (wd === 6) return new Date(d.getTime() + 2 * 86400000);
+      if (wd === 0) return new Date(d.getTime() + 1 * 86400000);
+      return d;
+    }
+    function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+    function fmtDate(d) {
+      return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
+    }
+    function yyyymmdd(d) {
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      return `${y}${m}${day}`;
+    }
+    function badgeClass(days) {
+      if (days <= 14) return "red";
+      if (days <= 45) return "amber";
+      return "green";
+    }
+    function parseInputDate(val) {
+      const [y, m, d] = val.split("-").map(Number);
+      return utcDate(y, m, d);
+    }
+
+    let currentTaxItems = [];
+    let currentLLCItem = null;
+
+    function renderTax() {
+      const code = document.getElementById("countrySelect").value;
+      const ref = parseInputDate(document.getElementById("taxRefDate").value);
+      const cfg = COUNTRIES[code];
+      const startY = ref.getUTCFullYear();
+      const items = [];
+      for (let y = startY; y <= startY + 2; y++) {
+        for (const s of cfg.specs(y)) {
+          const stat = utcDate(y, s.m, s.d);
+          const eff = rollWeekend(stat);
+          if (eff < ref) continue;
+          items.push({
+            id: `${code}-${y}-${s.code}`,
+            title: s.title,
+            due: eff,
+            rolled: eff.getTime() !== stat.getTime(),
+            summary: s.summary,
+            url: cfg.url,
+            label: cfg.label,
+            days: daysBetween(ref, eff)
+          });
+        }
+      }
+      items.sort((a, b) => a.due - b.due);
+      currentTaxItems = items.slice(0, 6);
+      const el = document.getElementById("taxResults");
+      el.innerHTML = currentTaxItems.map(item => `
+        <div class="deadline-item">
+          <div class="deadline-top">
+            <div class="deadline-title">${item.title}</div>
+            <span class="badge ${badgeClass(item.days)}">${item.days} days left</span>
+          </div>
+          <div class="due-date">Due: ${fmtDate(item.due)}${item.rolled ? " (weekend-adjusted to Monday)" : ""}</div>
+          <div class="meta">${item.summary}</div>
+          <a class="citation" href="${item.url}" target="_blank" rel="noopener noreferrer">Official Source: ${item.label} &rarr;</a>
+        </div>
+      `).join("");
+    }
+
+    function computeLLC(rule, formDate, ref) {
+      const fy = formDate.getUTCFullYear(), fm = formDate.getUTCMonth() + 1, fd = formDate.getUTCDate();
+      const ry = ref.getUTCFullYear();
+      const [kind, a, b] = rule.sched;
+      if (kind === "exempt") return null;
+      let y = Math.max(ry, fy + 1);
+      let due;
+      if (kind === "fixed") {
+        due = utcDate(y, a, b);
+        if (due < ref) due = utcDate(y + 1, a, b);
+      } else if (kind === "firstAnniv") {
+        due = utcDate(y, fm, 1);
+        if (due < ref) due = utcDate(y + 1, fm, 1);
+      } else if (kind === "lastAnniv") {
+        due = lastDay(y, fm);
+        if (due < ref) due = lastDay(y + 1, fm);
+      } else if (kind === "dayBeforeAnnivMonth") {
+        const pm = fm === 1 ? 12 : fm - 1;
+        const py = fm === 1 ? y - 1 : y;
+        due = lastDay(py, pm);
+        if (due < ref) due = lastDay(py + 1, pm);
+      } else if (kind === "exactAnniv") {
+        const maxD = lastDay(y, fm).getUTCDate();
+        due = utcDate(y, fm, Math.min(fd, maxD));
+        if (due < ref) {
+          const maxD2 = lastDay(y + 1, fm).getUTCDate();
+          due = utcDate(y + 1, fm, Math.min(fd, maxD2));
+        }
+      } else if (kind === "biennialEnd") {
+        let by = fy + 2;
+        while (lastDay(by, fm) < ref) by += 2;
+        due = lastDay(by, fm);
+      } else if (kind === "plus2MoEnd") {
+        const tm = fm + 2;
+        const dm = ((tm - 1) % 12) + 1;
+        const yo = Math.floor((tm - 1) / 12);
+        due = lastDay(y + yo, dm);
+        if (due < ref) due = lastDay(y + 1 + yo, dm);
+      }
+      return due;
+    }
+
+    function renderLLC() {
+      const code = document.getElementById("stateSelect").value;
+      const rule = LLC_RULES.find(r => r.code === code);
+      const formDate = parseInputDate(document.getElementById("formationDate").value);
+      const entity = (document.getElementById("entityName").value || `${rule.name} LLC`).trim();
+      const now = new Date();
+      const ref = utcDate(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+      const due = computeLLC(rule, formDate, ref);
+      const days = due ? daysBetween(ref, due) : null;
+      currentLLCItem = due ? { id: `llc-${rule.code}-${yyyymmdd(due)}`, title: `${entity} — ${rule.name} ${rule.filing}`, due, summary: `Fee: ${rule.fee}. Late risk: ${rule.penalty}.`, url: rule.url } : null;
+
+      document.getElementById("llcResult").innerHTML = `
+        <div class="deadline-item">
+          <div class="deadline-top">
+            <div class="deadline-title">${entity} — ${rule.name} ${rule.filing}</div>
+            <span class="badge ${due ? badgeClass(days) : "neutral"}">${due ? `${days} days left` : "Exempt ($0)"}</span>
+          </div>
+          <div class="due-date">${due ? `Next Statutory Due Date: ${fmtDate(due)}` : "No Annual Report Filing Required"}</div>
+          <div class="meta"><strong>Verified Fee:</strong> ${rule.fee}</div>
+          <div class="meta"><strong>Late Penalty Risk:</strong> ${rule.penalty}</div>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+            <a class="citation" href="${rule.url}" target="_blank" rel="noopener noreferrer">Official State Filing Portal &rarr;</a>
+            ${due ? `<button class="btn btn-outline" onclick="downloadLLCICS()">Download .ics Reminder</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function makeICS(events, calName) {
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//QuarterDue//Compliance Calendar//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${calName}`];
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      for (const ev of events) {
+        const next = new Date(ev.due.getTime() + 86400000);
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${ev.id}@quarterdue.app`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${yyyymmdd(ev.due)}`,
+          `DTEND;VALUE=DATE:${yyyymmdd(next)}`,
+          `SUMMARY:${ev.title}`,
+          `DESCRIPTION:${ev.summary} Source: ${ev.url}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${ev.title}`, "TRIGGER:-P30D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${ev.title}`, "TRIGGER:-P7D", "END:VALARM",
+          "END:VEVENT"
+        );
+      }
+      lines.push("END:VCALENDAR");
+      return lines.join("\r\n") + "\r\n";
+    }
+
+    function triggerDownload(filename, text) {
+      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function downloadTaxICS() {
+      if (!currentTaxItems.length) return;
+      triggerDownload("quarterdue-tax-deadlines.ics", makeICS(currentTaxItems, "QuarterDue Tax Deadlines"));
+    }
+
+    function downloadLLCICS() {
+      if (!currentLLCItem) return;
+      triggerDownload("quarterdue-llc-deadline.ics", makeICS([currentLLCItem], "QuarterDue LLC Deadline"));
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById(`panel-${id}`).classList.add("active");
+    }
+
+    (function init() {
+      const todayISO = new Date().toISOString().slice(0, 10);
+      document.getElementById("taxRefDate").value = todayISO;
+      const sel = document.getElementById("stateSelect");
+      sel.innerHTML = LLC_RULES.map(r => `<option value="${r.code}">${r.name} (${r.code}) — ${r.filing}</option>`).join("");
+      renderTax();
+      renderLLC();
+    })();
+  </script>
+</body>
+</html>
